@@ -1,16 +1,16 @@
-services:
-  app_proxy:
-    image: getumbrel/app-proxy:v0.1.2
-    ports:
-      - 8080:80
-    environment:
-      - APP_HOST=wilga-tts_web_1
-      - APP_PORT=8000
-    restart: on-failure
+version: "3.7"
 
-  web:
+services:
+
+  app_proxy:
+    environment:
+      APP_HOST: wilga-tts_server_1
+      APP_PORT: 8000
+
+  server:
     image: ghcr.io/defiater/wilga-tts:1.0.0
-    container_name: "${APP_ID}_web_1"
+    user: "1000:1000"
+    init: true
     ports:
       - "10200:10200"
     restart: on-failure

@@ -11,7 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Pre-download both Polish and English Wilga ONNX models (~48 MB total)
 # so the container starts offline and responds immediately.
-RUN python -c "import wilga; wilga.load('pl'); wilga.load('en')"
+RUN python -c "import wilga; wilga.load('pl'); wilga.load('en')" && \
+    chmod -R a+rX /app/hf_cache
 
 COPY server.py .
 COPY static ./static
