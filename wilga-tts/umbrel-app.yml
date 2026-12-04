@@ -1,0 +1,20 @@
+manifestVersion: "1.1"
+id: "wilga-tts"
+name: "Wilga TTS"
+version: "1.0.0"
+category: "automation"
+tagline: "Lokalny syntezator mowy PL/EN (Wilga) z panelem WWW i serwerem Wyoming"
+description: >
+  Lekki, działający na CPU syntezator mowy dla języka polskiego (7 głosów)
+  oraz angielskiego (3 głosy) oparty o model lion-ai/wilga (24 kHz).
+  Zawiera prosty interfejs WWW do generowania i odsłuchu mowy, API HTTP (/api/tts)
+  oraz serwer protokołu Wyoming (port 10200) do natywnej integracji z Home Assistantem.
+
+  Credits: model Wilga autorstwa Alexa Obuchowskiego (https://x.com/AlexObuchowski).
+developer: "mateuszczupryniak (model: Alex Obuchowski / lion-ai)"
+website: "https://huggingface.co/lion-ai/wilga"
+dependencies: []
+repo: "https://github.com/deFIATer/wilga-umbrelos"
+support: "https://github.com/deFIATer/wilga-umbrelos/issues"
+port: 8080
+releaseNotes: "Pierwsza wersja Wilga TTS dla umbrelOS (Web UI + HTTP API + Wyoming TTS)."

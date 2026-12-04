@@ -1,0 +1,4 @@
+wilga==0.3.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+wyoming>=1.8.0

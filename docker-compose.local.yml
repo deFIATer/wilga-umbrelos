@@ -1,0 +1,8 @@
+services:
+  wilga-tts:
+    build:
+      context: ./app
+    ports:
+      - "8000:8000"
+      - "10200:10200"
+    restart: unless-stopped

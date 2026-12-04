@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wilga TTS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    main {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    header p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      font: inherit;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    a.download {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: none;
+    }
+    a.download.visible { display: inline-block; }
+    audio {
+      width: 100%;
+      margin-top: 0.25rem;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+    code {
+      background: var(--bg);
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
+    .info-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Wilga TTS</h1>
+      <p>
+        Lokalny syntezator mowy PL / EN (24 kHz, CPU) z obsługą Home Assistant (Wyoming).
+        Model: <a href="https://huggingface.co/lion-ai/wilga" target="_blank" rel="noreferrer" style="color: var(--accent);">lion-ai/wilga</a>
+        — autor: <a href="https://x.com/AlexObuchowski" target="_blank" rel="noreferrer" style="color: var(--accent);">Alex Obuchowski</a>.
+      </p>
+    </header>
+
+    <section class="card">
+      <label>
+        Tekst do przeczytania
+        <textarea id="text">Dzień dobry! Spotkanie przeniesiono na 14:30, więc mamy jeszcze około 45 minut.</textarea>
+      </label>
+
+      <div class="grid">
+        <label>
+          Język
+          <select id="language">
+            <option value="pl" selected>Polski (pl)</option>
+            <option value="en">Angielski (en)</option>
+          </select>
+        </label>
+
+        <label>
+          Głos
+          <select id="voice"></select>
+        </label>
+
+        <label>
+          Prędkość: <span id="speedVal">1.0</span>x
+          <input id="speed" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+        </label>
+
+        <label>
+          Ton (pitch): <span id="pitchVal">0.00</span>
+          <input id="pitch" type="range" min="-0.3" max="0.3" step="0.02" value="0.0" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="speakBtn" type="button">Generuj i odtwórz</button>
+        <a id="downloadLink" class="download" download="wilga.wav">Pobierz WAV</a>
+      </div>
+
+      <div id="status" class="status"></div>
+      <audio id="player" controls></audio>
+    </section>
+
+    <section class="card">
+      <strong>Integracja</strong>
+      <ul class="info-list">
+        <li><strong>Home Assistant (Wyoming Protocol):</strong> host <code>&lt;IP-umbrela&gt;</code>, port <code>10200</code></li>
+        <li><strong>HTTP GET (np. ESP32 / curl):</strong> <code>/api/tts?language=pl&amp;voice=marta&amp;text=Cześć</code></li>
+        <li><strong>HTTP POST:</strong> <code>/api/tts</code> (JSON: <code>{"text": "...", "language": "pl", "voice": "marta"}</code>)</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const languageEl = document.getElementById("language");
+    const voiceEl = document.getElementById("voice");
+    const textEl = document.getElementById("text");
+    const speedEl = document.getElementById("speed");
+    const pitchEl = document.getElementById("pitch");
+    const speedValEl = document.getElementById("speedVal");
+    const pitchValEl = document.getElementById("pitchVal");
+    const speakBtn = document.getElementById("speakBtn");
+    const statusEl = document.getElementById("status");
+    const playerEl = document.getElementById("player");
+    const downloadEl = document.getElementById("downloadLink");
+
+    let voicesByLang = {
+      pl: ["dorota", "marta", "zosia", "nela", "tomasz", "kuba", "jerzy"],
+      en: ["emma", "james", "henry"],
+    };
+    let currentObjectUrl = null;
+
+    function populateVoices() {
+      const list = voicesByLang[languageEl.value] || [];
+      voiceEl.innerHTML = "";
+      for (const v of list) {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        voiceEl.appendChild(opt);
+      }
+    }
+
+    async function loadVoices() {
+      try {
+        const res = await fetch("/api/voices");
+        if (res.ok) {
+          const data = await res.json();
+          voicesByLang = data.voices || voicesByLang;
+        }
+      } catch (_) {}
+      populateVoices();
+    }
+
+    languageEl.addEventListener("change", populateVoices);
+    speedEl.addEventListener("input", () => {
+      speedValEl.textContent = Number(speedEl.value).toFixed(2);
+    });
+    pitchEl.addEventListener("input", () => {
+      pitchValEl.textContent = Number(pitchEl.value).toFixed(2);
+    });
+
+    speakBtn.addEventListener("click", async () => {
+      const text = textEl.value.trim();
+      if (!text) return;
+
+      speakBtn.disabled = true;
+      statusEl.textContent = "Generowanie mowy...";
+      const t0 = performance.now();
+
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            language: languageEl.value,
+            voice: voiceEl.value,
+            speed: Number(speedEl.value),
+            pitch_shift: Number(pitchEl.value),
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`Błąd HTTP ${res.status}`);
+        }
+
+        const blob = await res.blob();
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(blob);
+
+        playerEl.src = currentObjectUrl;
+        downloadEl.href = currentObjectUrl;
+        downloadEl.classList.add("visible");
+        await playerEl.play();
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        statusEl.textContent = `Gotowe w ${elapsed} s (${voiceEl.value}).`;
+      } catch (err) {
+        statusEl.textContent = `Błąd: ${err.message}`;
+      } finally {
+        speakBtn.disabled = false;
+      }
+    });
+
+    loadVoices();
+  </script>
+</body>
+</html>
